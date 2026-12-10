@@ -1,22 +1,19 @@
 /**
  * File ini untuk apa:
- * Membuat SATU koneksi Prisma ke MySQL yang dipakai seluruh server.
+ * Membuat SATU koneksi Prisma ke PostgreSQL (Supabase) yang dipakai seluruh server.
  * Saat `next dev`, file bisa dimuat ulang berkali-kali; koneksi disimpan di
  * `globalThis` supaya tidak membuat koneksi baru setiap muat ulang.
  */
-import { PrismaMariaDb } from "@prisma/adapter-mariadb";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
 
 /** Membuat koneksi baru dari DATABASE_URL di file .env. */
 function createPrismaClient(): PrismaClient {
-  const url = new URL(process.env.DATABASE_URL ?? "");
-  const adapter = new PrismaMariaDb({
-    host: url.hostname,
-    port: Number(url.port || 3306),
-    user: decodeURIComponent(url.username),
-    password: decodeURIComponent(url.password),
-    database: url.pathname.replace("/", ""),
-    connectionLimit: 5,
+  const adapter = new PrismaPg({
+    connectionString: process.env.DATABASE_URL,
+    max: 5,
+    // Supabase mewajibkan SSL; lokal (localhost) tidak perlu.
+    ssl: /localhost|127\.0\.0\.1/.test(process.env.DATABASE_URL ?? "") ? false : { rejectUnauthorized: false },
   });
   return new PrismaClient({ adapter });
 }

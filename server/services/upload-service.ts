@@ -1,17 +1,21 @@
 /**
  * File ini untuk apa:
- * Menyimpan file logo yang diunggah pelanggan ke folder `storage/uploads`.
+ * Menyimpan file logo yang diunggah pelanggan ke Supabase Storage (bucket privat).
  * Keamanan: tipe file diperiksa dari ISI file (magic bytes), bukan hanya ekstensi,
  * ukuran dibatasi 5 MB, dan SVG yang berisi skrip ditolak.
  */
 import { randomBytes } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { MAX_LOGO_BYTES } from "@/lib/domain/constants";
 import { AppError } from "@/server/errors";
 
-/** Folder penyimpanan; dibuat otomatis bila belum ada. */
-const UPLOAD_DIR = path.join(process.cwd(), "storage", "uploads");
+/** Alamat dan kunci Supabase Storage (diisi di .env / Environment Variables Vercel). */
+function storageConfig() {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const bucket = process.env.SUPABASE_BUCKET ?? "uploads";
+  if (!url || !key) throw new AppError("Penyimpanan file belum dikonfigurasi", 500);
+  return { base: `${url.replace(/\/$/, "")}/storage/v1/object/${bucket}`, key };
+}
 
 /** Tipe file yang diizinkan beserta ekstensi dan content-type-nya. */
 const TYPES = {
@@ -48,9 +52,14 @@ export async function saveUpload(file: File): Promise<{ fileName: string }> {
   if (!type) throw new AppError("[!] Format file belum didukung. Gunakan PNG, SVG, atau JPG", 400);
   if (type === "svg") assertSafeSvg(bytes);
 
-  await mkdir(UPLOAD_DIR, { recursive: true });
+  const { base, key } = storageConfig();
   const fileName = `${randomBytes(16).toString("hex")}.${TYPES[type].ext}`;
-  await writeFile(path.join(UPLOAD_DIR, fileName), bytes);
+  const res = await fetch(`${base}/${fileName}`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, apikey: key, "Content-Type": TYPES[type].mime },
+    body: new Uint8Array(bytes),
+  });
+  if (!res.ok) throw new AppError("[!] Gagal menyimpan file. Coba lagi", 500);
   return { fileName };
 }
 
@@ -58,11 +67,10 @@ export async function saveUpload(file: File): Promise<{ fileName: string }> {
 export async function readUpload(fileName: string): Promise<{ bytes: Buffer; mime: string }> {
   if (!/^[a-f0-9]{32}\.(png|jpg|svg)$/.test(fileName)) throw new AppError("File tidak ditemukan", 404);
   const ext = fileName.split(".")[1] as keyof typeof TYPES;
-  try {
-    return { bytes: await readFile(path.join(UPLOAD_DIR, fileName)), mime: TYPES[ext].mime };
-  } catch {
-    throw new AppError("File tidak ditemukan", 404);
-  }
+  const { base, key } = storageConfig();
+  const res = await fetch(`${base}/${fileName}`, { headers: { Authorization: `Bearer ${key}`, apikey: key } });
+  if (!res.ok) throw new AppError("File tidak ditemukan", 404);
+  return { bytes: Buffer.from(await res.arrayBuffer()), mime: TYPES[ext].mime };
 }
 
 /** Info file logo untuk halaman admin: ukuran file, dimensi (bila bitmap), dan apakah vektor. */

@@ -1,0 +1,1349 @@
+diff --git a/.env.example b/.env.example
+index 5ee2285..d9a1b22 100644
+--- a/.env.example
++++ b/.env.example
+@@ -1,6 +1,12 @@
+ # Contoh konfigurasi. Salin file ini menjadi .env lalu isi nilainya.
+-# Alamat database MySQL (Laragon bawaan: user root tanpa password)
+-DATABASE_URL="mysql://root:@localhost:3306/mulawarmanesia"
++# Alamat database PostgreSQL. Di Supabase: Connect -> Transaction pooler (port 6543)
++DATABASE_URL=""
++# Koneksi langsung Supabase (port 5432), dipakai khusus untuk migrasi/seed dari komputer
++DIRECT_URL=""
++# Supabase Storage untuk file logo pelanggan (Project Settings -> API)
++SUPABASE_URL=""
++SUPABASE_SERVICE_ROLE_KEY=""
++SUPABASE_BUCKET="uploads"
+ # Kunci rahasia untuk menandatangani cookie login admin (acak, min. 32 karakter)
+ SESSION_SECRET=""
+ # Kunci rahasia untuk tanda tangan webhook simulator pembayaran
+diff --git a/package-lock.json b/package-lock.json
+index a2f787c..7cafcfb 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -8,13 +8,13 @@
+       "name": "mulawarmanesia",
+       "version": "0.1.0",
+       "dependencies": {
+-        "@prisma/adapter-mariadb": "^7.10.1",
++        "@prisma/adapter-pg": "^7.10.1",
+         "@prisma/client": "^7.10.1",
+         "bcryptjs": "^3.0.3",
+         "dotenv": "^18.0.10",
+         "gsap": "^3.15.1",
+-        "mariadb": "^3.5.5",
+         "next": "16.4.6",
++        "pg": "^8.23.1",
+         "qrcode.react": "^4.2.0",
+         "react": "19.3.0",
+         "react-dom": "19.3.0",
+@@ -24,6 +24,7 @@
+       "devDependencies": {
+         "@tailwindcss/turbopack": "4.3.3",
+         "@types/node": "^24.19.2",
++        "@types/pg": "^8.23.1",
+         "@types/react": "^19",
+         "@types/react-dom": "^19",
+         "eslint": "^9",
+@@ -1115,9 +1116,6 @@
+       "cpu": [
+         "arm"
+       ],
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "LGPL-3.0-or-later",
+       "optional": true,
+       "os": [
+@@ -1134,9 +1132,6 @@
+       "cpu": [
+         "arm64"
+       ],
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "LGPL-3.0-or-later",
+       "optional": true,
+       "os": [
+@@ -1153,9 +1148,6 @@
+       "cpu": [
+         "ppc64"
+       ],
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "LGPL-3.0-or-later",
+       "optional": true,
+       "os": [
+@@ -1172,9 +1164,6 @@
+       "cpu": [
+         "riscv64"
+       ],
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "LGPL-3.0-or-later",
+       "optional": true,
+       "os": [
+@@ -1191,9 +1180,6 @@
+       "cpu": [
+         "s390x"
+       ],
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "LGPL-3.0-or-later",
+       "optional": true,
+       "os": [
+@@ -1210,9 +1196,6 @@
+       "cpu": [
+         "x64"
+       ],
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "LGPL-3.0-or-later",
+       "optional": true,
+       "os": [
+@@ -1229,9 +1212,6 @@
+       "cpu": [
+         "arm64"
+       ],
+-      "libc": [
+-        "musl"
+-      ],
+       "license": "LGPL-3.0-or-later",
+       "optional": true,
+       "os": [
+@@ -1248,9 +1228,6 @@
+       "cpu": [
+         "x64"
+       ],
+-      "libc": [
+-        "musl"
+-      ],
+       "license": "LGPL-3.0-or-later",
+       "optional": true,
+       "os": [
+@@ -1267,9 +1244,6 @@
+       "cpu": [
+         "arm"
+       ],
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "Apache-2.0",
+       "optional": true,
+       "os": [
+@@ -1292,9 +1266,6 @@
+       "cpu": [
+         "arm64"
+       ],
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "Apache-2.0",
+       "optional": true,
+       "os": [
+@@ -1317,9 +1288,6 @@
+       "cpu": [
+         "ppc64"
+       ],
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "Apache-2.0",
+       "optional": true,
+       "os": [
+@@ -1342,9 +1310,6 @@
+       "cpu": [
+         "riscv64"
+       ],
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "Apache-2.0",
+       "optional": true,
+       "os": [
+@@ -1367,9 +1332,6 @@
+       "cpu": [
+         "s390x"
+       ],
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "Apache-2.0",
+       "optional": true,
+       "os": [
+@@ -1392,9 +1354,6 @@
+       "cpu": [
+         "x64"
+       ],
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "Apache-2.0",
+       "optional": true,
+       "os": [
+@@ -1417,9 +1376,6 @@
+       "cpu": [
+         "arm64"
+       ],
+-      "libc": [
+-        "musl"
+-      ],
+       "license": "Apache-2.0",
+       "optional": true,
+       "os": [
+@@ -1442,9 +1398,6 @@
+       "cpu": [
+         "x64"
+       ],
+-      "libc": [
+-        "musl"
+-      ],
+       "license": "Apache-2.0",
+       "optional": true,
+       "os": [
+@@ -1719,9 +1672,6 @@
+       "cpu": [
+         "arm64"
+       ],
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -1738,9 +1688,6 @@
+       "cpu": [
+         "arm64"
+       ],
+-      "libc": [
+-        "musl"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -1757,9 +1704,6 @@
+       "cpu": [
+         "x64"
+       ],
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -1776,9 +1720,6 @@
+       "cpu": [
+         "x64"
+       ],
+-      "libc": [
+-        "musl"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -1879,39 +1820,16 @@
+         "url": "https://github.com/sponsors/oxc-project"
+       }
+     },
+-    "node_modules/@prisma/adapter-mariadb": {
++    "node_modules/@prisma/adapter-pg": {
+       "version": "7.10.1",
+-      "resolved": "https://registry.npmjs.org/@prisma/adapter-mariadb/-/adapter-mariadb-7.10.1.tgz",
+-      "integrity": "sha512-wB7ZU1NpPlONqzMsCHMyXsNUwjNr2w72PAp3KimJVMCyXzrCmzhxdbxGgWFgT6N9RX+xnujYiWUN3AQF85TIQA==",
++      "resolved": "https://registry.npmjs.org/@prisma/adapter-pg/-/adapter-pg-7.10.1.tgz",
++      "integrity": "sha512-EP9ruPYHjKP80WZlb5qVaEXKgZjJieBFjAxcBtQnDAHD6+16UN4keVmBh6L/RUpuDQT2FQRbvKNgq5d4Ix+IkQ==",
+       "license": "Apache-2.0",
+       "dependencies": {
+         "@prisma/driver-adapter-utils": "7.10.1",
+-        "mariadb": "3.5.4"
+-      }
+-    },
+-    "node_modules/@prisma/adapter-mariadb/node_modules/lru-cache": {
+-      "version": "11.5.3",
+-      "resolved": "https://registry.npmjs.org/lru-cache/-/lru-cache-11.5.3.tgz",
+-      "integrity": "sha512-U4N8FgzmWxc8k1VH8Kr6lQg18U7Fjvby6wXHVRX/ZZ7IwWbRMgrRbP0Wrb5q5NVinryp4SQampHKdvtecItxUg==",
+-      "license": "BlueOak-1.0.0",
+-      "engines": {
+-        "node": "20 || >=22"
+-      }
+-    },
+-    "node_modules/@prisma/adapter-mariadb/node_modules/mariadb": {
+-      "version": "3.5.4",
+-      "resolved": "https://registry.npmjs.org/mariadb/-/mariadb-3.5.4.tgz",
+-      "integrity": "sha512-3m0vdfgRkjle5/9hHl4R7rlVvnDA7QfuFSNkdIAQNROWKOS0J3b9IQK9HaZSCGEVKiDUbFXFiINfC+cmR5P/aA==",
+-      "license": "LGPL-2.1-or-later",
+-      "dependencies": {
+-        "@types/geojson": "^7946.0.16",
+-        "@types/node": ">=20",
+-        "denque": "^2.1.0",
+-        "iconv-lite": "^0.7.2",
+-        "lru-cache": "^11.5.0"
+-      },
+-      "engines": {
+-        "node": ">= 20.0.0"
++        "@types/pg": "^8.16.0",
++        "pg": "^8.16.3",
++        "postgres-array": "3.0.4"
+       }
+     },
+     "node_modules/@prisma/client": {
+@@ -2462,9 +2380,6 @@
+         "arm64"
+       ],
+       "dev": true,
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -2483,9 +2398,6 @@
+         "arm64"
+       ],
+       "dev": true,
+-      "libc": [
+-        "musl"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -2504,9 +2416,6 @@
+         "ppc64"
+       ],
+       "dev": true,
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -2525,9 +2434,6 @@
+         "s390x"
+       ],
+       "dev": true,
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -2546,9 +2452,6 @@
+         "x64"
+       ],
+       "dev": true,
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -2567,9 +2470,6 @@
+         "x64"
+       ],
+       "dev": true,
+-      "libc": [
+-        "musl"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -2835,9 +2735,6 @@
+         "arm64"
+       ],
+       "dev": true,
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -2855,9 +2752,6 @@
+         "arm64"
+       ],
+       "dev": true,
+-      "libc": [
+-        "musl"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -2875,9 +2769,6 @@
+         "x64"
+       ],
+       "dev": true,
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -2895,9 +2786,6 @@
+         "x64"
+       ],
+       "dev": true,
+-      "libc": [
+-        "musl"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -3118,6 +3006,7 @@
+       "version": "7946.0.16",
+       "resolved": "https://registry.npmjs.org/@types/geojson/-/geojson-7946.0.16.tgz",
+       "integrity": "sha512-6C8nqWur3j98U6+lXDfTUWIfgvZU+EumvpHKcYjujKH7woYyLj2sUmff0tRhrqM7BohUw7Pz3ZB1jj2gW9Fvmg==",
++      "devOptional": true,
+       "license": "MIT"
+     },
+     "node_modules/@types/json-schema": {
+@@ -3150,6 +3039,17 @@
+         "undici-types": ">=7.24.0 <7.24.7"
+       }
+     },
++    "node_modules/@types/pg": {
++      "version": "8.23.1",
++      "resolved": "https://registry.npmjs.org/@types/pg/-/pg-8.23.1.tgz",
++      "integrity": "sha512-fKVHpikPdg4GKks3JuLEhvwSyvwzF23hnabPy6DD8ljVbC7+6J5dQzdv4arV6jqq57djnMgs1HKBxX4P8aBI3A==",
++      "license": "MIT",
++      "dependencies": {
++        "@types/node": "*",
++        "pg-protocol": "*",
++        "pg-types": "^2.2.0"
++      }
++    },
+     "node_modules/@types/react": {
+       "version": "19.3.0",
+       "resolved": "https://registry.npmjs.org/@types/react/-/react-19.3.0.tgz",
+@@ -3164,7 +3064,7 @@
+       "version": "19.3.0",
+       "resolved": "https://registry.npmjs.org/@types/react-dom/-/react-dom-19.3.0.tgz",
+       "integrity": "sha512-ZI7bU42mZXXKHn/qNLEw2IrbiINU7X5+vfgdixBHkCNpYWXjKgfQ/P+uyGb5CjOLB9UcnTeg3rylQtV2hym44Q==",
+-      "devOptional": true,
++      "dev": true,
+       "license": "MIT",
+       "peerDependencies": {
+         "@types/react": "^19.3.0"
+@@ -3584,9 +3484,6 @@
+         "arm64"
+       ],
+       "dev": true,
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -3601,9 +3498,6 @@
+         "arm64"
+       ],
+       "dev": true,
+-      "libc": [
+-        "musl"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -3618,9 +3512,6 @@
+         "loong64"
+       ],
+       "dev": true,
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -3635,9 +3526,6 @@
+         "loong64"
+       ],
+       "dev": true,
+-      "libc": [
+-        "musl"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -3652,9 +3540,6 @@
+         "ppc64"
+       ],
+       "dev": true,
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -3669,9 +3554,6 @@
+         "riscv64"
+       ],
+       "dev": true,
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -3686,9 +3568,6 @@
+         "riscv64"
+       ],
+       "dev": true,
+-      "libc": [
+-        "musl"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -3703,9 +3582,6 @@
+         "s390x"
+       ],
+       "dev": true,
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -3720,9 +3596,6 @@
+         "x64"
+       ],
+       "dev": true,
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -3737,9 +3610,6 @@
+         "x64"
+       ],
+       "dev": true,
+-      "libc": [
+-        "musl"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -5112,15 +4982,6 @@
+         "robust-predicates": "^3.0.2"
+       }
+     },
+-    "node_modules/denque": {
+-      "version": "2.1.0",
+-      "resolved": "https://registry.npmjs.org/denque/-/denque-2.1.0.tgz",
+-      "integrity": "sha512-HVQE3AAb/pxF8fQAoiqpvg9i3evqug3hoiwakOyZAwJm+6vZehbkYXZ0l4JxS+I3QxM97v5aaRNhj8v5oBhekw==",
+-      "license": "Apache-2.0",
+-      "engines": {
+-        "node": ">=0.10"
+-      }
+-    },
+     "node_modules/destr": {
+       "version": "2.0.5",
+       "resolved": "https://registry.npmjs.org/destr/-/destr-2.0.5.tgz",
+@@ -6577,6 +6438,7 @@
+       "version": "0.7.3",
+       "resolved": "https://registry.npmjs.org/iconv-lite/-/iconv-lite-0.7.3.tgz",
+       "integrity": "sha512-IKXpvIzjnC9XTAUbVBcMfGS0EPaIXtW6v+zr+RRp+hqULEpo0owZax6wyRwPOJbWbzjYspQwusTsfVr0ifh4uQ==",
++      "devOptional": true,
+       "license": "MIT",
+       "dependencies": {
+         "safer-buffer": ">= 2.1.2 < 3.0.0"
+@@ -7420,9 +7282,6 @@
+         "arm64"
+       ],
+       "dev": true,
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "MPL-2.0",
+       "optional": true,
+       "os": [
+@@ -7444,9 +7303,6 @@
+         "arm64"
+       ],
+       "dev": true,
+-      "libc": [
+-        "musl"
+-      ],
+       "license": "MPL-2.0",
+       "optional": true,
+       "os": [
+@@ -7468,9 +7324,6 @@
+         "x64"
+       ],
+       "dev": true,
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "MPL-2.0",
+       "optional": true,
+       "os": [
+@@ -7492,9 +7345,6 @@
+         "x64"
+       ],
+       "dev": true,
+-      "libc": [
+-        "musl"
+-      ],
+       "license": "MPL-2.0",
+       "optional": true,
+       "os": [
+@@ -7636,31 +7486,6 @@
+         "@jridgewell/sourcemap-codec": "^1.5.5"
+       }
+     },
+-    "node_modules/mariadb": {
+-      "version": "3.5.5",
+-      "resolved": "https://registry.npmjs.org/mariadb/-/mariadb-3.5.5.tgz",
+-      "integrity": "sha512-xvR622+h/ANbFvbi5SCkGnJWAFG2pGCUdSyISXXU3ObJ+P2X8KqdF8goCXquCD/lKnmqDeWfgTt1YY7dDI5i2Q==",
+-      "license": "LGPL-2.1-or-later",
+-      "dependencies": {
+-        "@types/geojson": "^7946.0.16",
+-        "@types/node": ">=20",
+-        "denque": "^2.1.0",
+-        "iconv-lite": "^0.7.2",
+-        "lru-cache": "^11.5.0"
+-      },
+-      "engines": {
+-        "node": ">= 20.0.0"
+-      }
+-    },
+-    "node_modules/mariadb/node_modules/lru-cache": {
+-      "version": "11.5.3",
+-      "resolved": "https://registry.npmjs.org/lru-cache/-/lru-cache-11.5.3.tgz",
+-      "integrity": "sha512-U4N8FgzmWxc8k1VH8Kr6lQg18U7Fjvby6wXHVRX/ZZ7IwWbRMgrRbP0Wrb5q5NVinryp4SQampHKdvtecItxUg==",
+-      "license": "BlueOak-1.0.0",
+-      "engines": {
+-        "node": "20 || >=22"
+-      }
+-    },
+     "node_modules/math-intrinsics": {
+       "version": "1.1.0",
+       "resolved": "https://registry.npmjs.org/math-intrinsics/-/math-intrinsics-1.1.0.tgz",
+@@ -8151,6 +7976,104 @@
+       "devOptional": true,
+       "license": "MIT"
+     },
++    "node_modules/pg": {
++      "version": "8.23.1",
++      "resolved": "https://registry.npmjs.org/pg/-/pg-8.23.1.tgz",
++      "integrity": "sha512-aL96AHANtWjPLDOLqnhx+ngp9+UK7ETEU8VJrDCGvsSSi/mGLcWYsS6Herg7lmaBJe4uwrfqsa7gTEFaSizDoQ==",
++      "license": "MIT",
++      "dependencies": {
++        "pg-connection-string": "^2.14.1",
++        "pg-pool": "^3.14.0",
++        "pg-protocol": "^1.16.1",
++        "pg-types": "2.2.0",
++        "pgpass": "1.0.5"
++      },
++      "engines": {
++        "node": ">= 16.0.0"
++      },
++      "optionalDependencies": {
++        "pg-cloudflare": "^1.4.1"
++      },
++      "peerDependencies": {
++        "pg-native": ">=3.0.1"
++      },
++      "peerDependenciesMeta": {
++        "pg-native": {
++          "optional": true
++        }
++      }
++    },
++    "node_modules/pg-cloudflare": {
++      "version": "1.4.1",
++      "resolved": "https://registry.npmjs.org/pg-cloudflare/-/pg-cloudflare-1.4.1.tgz",
++      "integrity": "sha512-6PQbsFWZcp9EmJEwy5cGQ2La+AMWpP46lgbb8X+U/XsHIUweYDNCpeuKck5RxL2MdVFi7krbbEi5nX4Zh7JhrQ==",
++      "license": "MIT",
++      "optional": true
++    },
++    "node_modules/pg-connection-string": {
++      "version": "2.14.1",
++      "resolved": "https://registry.npmjs.org/pg-connection-string/-/pg-connection-string-2.14.1.tgz",
++      "integrity": "sha512-qR3kGNPBLpCNtz0evbKA0Y/MRFXwSSdT+pTJvYp/bXTcReZbvX1kzF0IyTc1QnxqF7AZbOeBhNL8R5mYQZV/MA==",
++      "license": "MIT"
++    },
++    "node_modules/pg-int8": {
++      "version": "1.0.1",
++      "resolved": "https://registry.npmjs.org/pg-int8/-/pg-int8-1.0.1.tgz",
++      "integrity": "sha512-WCtabS6t3c8SkpDBUlb1kjOs7l66xsGdKpIPZsg4wR+B3+u9UAum2odSsF9tnvxg80h4ZxLWMy4pRjOsFIqQpw==",
++      "license": "ISC",
++      "engines": {
++        "node": ">=4.0.0"
++      }
++    },
++    "node_modules/pg-pool": {
++      "version": "3.14.0",
++      "resolved": "https://registry.npmjs.org/pg-pool/-/pg-pool-3.14.0.tgz",
++      "integrity": "sha512-gKtPkFdQPU3DksooVLi9LsjZxrsBUZIpa+7aVx+LV5pNh0KzP4Zleud2po+ConrxbuXGBJ6Hfer6hdgpIBpBaw==",
++      "license": "MIT",
++      "peerDependencies": {
++        "pg": ">=8.0"
++      }
++    },
++    "node_modules/pg-protocol": {
++      "version": "1.16.1",
++      "resolved": "https://registry.npmjs.org/pg-protocol/-/pg-protocol-1.16.1.tgz",
++      "integrity": "sha512-p9VOFMiHB/ZbJATetbg+99PxssTVSQRnyuPSQ67mN1+1KBOjZaZ83ZQzltnxPhJwSsC3nwVjJ10DVJlerbFzLg==",
++      "license": "MIT"
++    },
++    "node_modules/pg-types": {
++      "version": "2.2.0",
++      "resolved": "https://registry.npmjs.org/pg-types/-/pg-types-2.2.0.tgz",
++      "integrity": "sha512-qTAAlrEsl8s4OiEQY69wDvcMIdQN6wdz5ojQiOy6YRMuynxenON0O5oCpJI6lshc6scgAY8qvJ2On/p+CXY0GA==",
++      "license": "MIT",
++      "dependencies": {
++        "pg-int8": "1.0.1",
++        "postgres-array": "~2.0.0",
++        "postgres-bytea": "~1.0.0",
++        "postgres-date": "~1.0.4",
++        "postgres-interval": "^1.1.0"
++      },
++      "engines": {
++        "node": ">=4"
++      }
++    },
++    "node_modules/pg-types/node_modules/postgres-array": {
++      "version": "2.0.0",
++      "resolved": "https://registry.npmjs.org/postgres-array/-/postgres-array-2.0.0.tgz",
++      "integrity": "sha512-VpZrUqU5A69eQyW2c5CA1jtLecCsN2U/bD6VilrFDWq5+5UIEVO7nazS3TEcHf1zuPYO/sqGvUvW62g86RXZuA==",
++      "license": "MIT",
++      "engines": {
++        "node": ">=4"
++      }
++    },
++    "node_modules/pgpass": {
++      "version": "1.0.5",
++      "resolved": "https://registry.npmjs.org/pgpass/-/pgpass-1.0.5.tgz",
++      "integrity": "sha512-FdW9r/jQZhSeohs1Z3sI1yxFQNFvMcnmfuj4WBMUTxOrAyLMaTcE1aAMBiTlbMNaXvBCQuVi0R7hd8udDSP7ug==",
++      "license": "MIT",
++      "dependencies": {
++        "split2": "^4.1.0"
++      }
++    },
+     "node_modules/picocolors": {
+       "version": "1.1.1",
+       "resolved": "https://registry.npmjs.org/picocolors/-/picocolors-1.1.1.tgz",
+@@ -8241,6 +8164,45 @@
+         "url": "https://github.com/sponsors/porsager"
+       }
+     },
++    "node_modules/postgres-array": {
++      "version": "3.0.4",
++      "resolved": "https://registry.npmjs.org/postgres-array/-/postgres-array-3.0.4.tgz",
++      "integrity": "sha512-nAUSGfSDGOaOAEGwqsRY27GPOea7CNipJPOA7lPbdEpx5Kg3qzdP0AaWC5MlhTWV9s4hFX39nomVZ+C4tnGOJQ==",
++      "license": "MIT",
++      "engines": {
++        "node": ">=12"
++      }
++    },
++    "node_modules/postgres-bytea": {
++      "version": "1.0.1",
++      "resolved": "https://registry.npmjs.org/postgres-bytea/-/postgres-bytea-1.0.1.tgz",
++      "integrity": "sha512-5+5HqXnsZPE65IJZSMkZtURARZelel2oXUEO8rH83VS/hxH5vv1uHquPg5wZs8yMAfdv971IU+kcPUczi7NVBQ==",
++      "license": "MIT",
++      "engines": {
++        "node": ">=0.10.0"
++      }
++    },
++    "node_modules/postgres-date": {
++      "version": "1.0.7",
++      "resolved": "https://registry.npmjs.org/postgres-date/-/postgres-date-1.0.7.tgz",
++      "integrity": "sha512-suDmjLVQg78nMK2UZ454hAG+OAW+HQPZ6n++TNDUX+L0+uUlLywnoxJKDou51Zm+zTCjrCl0Nq6J9C5hP9vK/Q==",
++      "license": "MIT",
++      "engines": {
++        "node": ">=0.10.0"
++      }
++    },
++    "node_modules/postgres-interval": {
++      "version": "1.2.0",
++      "resolved": "https://registry.npmjs.org/postgres-interval/-/postgres-interval-1.2.0.tgz",
++      "integrity": "sha512-9ZhXKM/rw350N1ovuWHbGxnGh/SNJ4cnxHiM0rxE4VN41wsg8P8zWn9hv/buK00RP4WvlOyr/RBDiptyxVbkZQ==",
++      "license": "MIT",
++      "dependencies": {
++        "xtend": "^4.0.0"
++      },
++      "engines": {
++        "node": ">=0.10.0"
++      }
++    },
+     "node_modules/prelude-ls": {
+       "version": "1.2.1",
+       "resolved": "https://registry.npmjs.org/prelude-ls/-/prelude-ls-1.2.1.tgz",
+@@ -8793,6 +8755,7 @@
+       "version": "2.1.2",
+       "resolved": "https://registry.npmjs.org/safer-buffer/-/safer-buffer-2.1.2.tgz",
+       "integrity": "sha512-YZo3K82SD7Riyi0E1EQPojLz7kpepnSQI9IyPbHHg1XXXevb5dJI7tpyN2ADxGcQbHG7vcyRHk0cbwqcQriUtg==",
++      "devOptional": true,
+       "license": "MIT"
+     },
+     "node_modules/scheduler": {
+@@ -9044,6 +9007,15 @@
+         "node": ">=0.10.0"
+       }
+     },
++    "node_modules/split2": {
++      "version": "4.2.0",
++      "resolved": "https://registry.npmjs.org/split2/-/split2-4.2.0.tgz",
++      "integrity": "sha512-UcjcJOWknrNkF6PLX83qcHM6KHgVKNkV62Y8a5uYDVv9ydGQVwAHMKqHdJje1VTWpljG0WYpCDhrCdAOYH4TWg==",
++      "license": "ISC",
++      "engines": {
++        "node": ">= 10.x"
++      }
++    },
+     "node_modules/sql-escaper": {
+       "version": "1.9.0",
+       "resolved": "https://registry.npmjs.org/sql-escaper/-/sql-escaper-1.9.0.tgz",
+@@ -9950,9 +9922,6 @@
+         "arm64"
+       ],
+       "dev": true,
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "MPL-2.0",
+       "optional": true,
+       "os": [
+@@ -9975,9 +9944,6 @@
+         "arm64"
+       ],
+       "dev": true,
+-      "libc": [
+-        "musl"
+-      ],
+       "license": "MPL-2.0",
+       "optional": true,
+       "os": [
+@@ -10000,9 +9966,6 @@
+         "x64"
+       ],
+       "dev": true,
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "MPL-2.0",
+       "optional": true,
+       "os": [
+@@ -10025,9 +9988,6 @@
+         "x64"
+       ],
+       "dev": true,
+-      "libc": [
+-        "musl"
+-      ],
+       "license": "MPL-2.0",
+       "optional": true,
+       "os": [
+@@ -10371,6 +10331,15 @@
+         "node": ">=0.10.0"
+       }
+     },
++    "node_modules/xtend": {
++      "version": "4.0.2",
++      "resolved": "https://registry.npmjs.org/xtend/-/xtend-4.0.2.tgz",
++      "integrity": "sha512-LKYU1iAXJXUgAXn9URjiu+MWhyUXHsvfp7mcuYm9dSUKK0/CjtrUwFAxD82/mCWbtLsGjFIad0wIsod4zrTAEQ==",
++      "license": "MIT",
++      "engines": {
++        "node": ">=0.4"
++      }
++    },
+     "node_modules/yallist": {
+       "version": "3.1.1",
+       "resolved": "https://registry.npmjs.org/yallist/-/yallist-3.1.1.tgz",
+diff --git a/package.json b/package.json
+index cd116fa..1aa67d4 100644
+--- a/package.json
++++ b/package.json
+@@ -4,21 +4,22 @@
+   "private": true,
+   "scripts": {
+     "dev": "next dev",
+-    "build": "next build",
++    "build": "prisma generate && next build",
+     "start": "next start",
+     "lint": "eslint",
+     "test": "vitest run",
+     "seed": "prisma db seed",
+-    "seed:demo": "tsx prisma/seed-demo.ts"
++    "seed:demo": "tsx prisma/seed-demo.ts",
++    "db:push": "prisma db push"
+   },
+   "dependencies": {
+-    "@prisma/adapter-mariadb": "^7.10.1",
++    "@prisma/adapter-pg": "^7.10.1",
+     "@prisma/client": "^7.10.1",
+     "bcryptjs": "^3.0.3",
+     "dotenv": "^18.0.10",
+     "gsap": "^3.15.1",
+-    "mariadb": "^3.5.5",
+     "next": "16.4.6",
++    "pg": "^8.23.1",
+     "qrcode.react": "^4.2.0",
+     "react": "19.3.0",
+     "react-dom": "19.3.0",
+@@ -28,6 +29,7 @@
+   "devDependencies": {
+     "@tailwindcss/turbopack": "4.3.3",
+     "@types/node": "^24.19.2",
++    "@types/pg": "^8.23.1",
+     "@types/react": "^19",
+     "@types/react-dom": "^19",
+     "eslint": "^9",
+diff --git a/prisma.config.ts b/prisma.config.ts
+index de4582c..f7ac4aa 100644
+--- a/prisma.config.ts
++++ b/prisma.config.ts
+@@ -10,6 +10,7 @@ export default defineConfig({
+     seed: "tsx prisma/seed.ts",
+   },
+   datasource: {
+-    url: process.env.DATABASE_URL,
++    // DIRECT_URL (koneksi langsung Supabase) dipakai untuk migrasi; kalau kosong pakai DATABASE_URL.
++    url: process.env.DIRECT_URL ?? process.env.DATABASE_URL,
+   },
+ });
+diff --git a/prisma/migrations/20261118022919_awal/migration.sql b/prisma/migrations/20261118022919_awal/migration.sql
+deleted file mode 100644
+index a2769fe..0000000
+--- a/prisma/migrations/20261118022919_awal/migration.sql
++++ /dev/null
+@@ -1,209 +0,0 @@
+--- CreateTable
+-CREATE TABLE `Category` (
+-    `id` INTEGER NOT NULL AUTO_INCREMENT,
+-    `product` ENUM('PDH', 'VEST') NOT NULL,
+-    `name` VARCHAR(60) NOT NULL,
+-    `basePrice` INTEGER NOT NULL,
+-
+-    UNIQUE INDEX `Category_product_name_key`(`product`, `name`),
+-    PRIMARY KEY (`id`)
+-) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+-
+--- CreateTable
+-CREATE TABLE `Material` (
+-    `id` INTEGER NOT NULL AUTO_INCREMENT,
+-    `product` ENUM('PDH', 'VEST') NOT NULL,
+-    `name` VARCHAR(60) NOT NULL,
+-    `surcharge` INTEGER NOT NULL DEFAULT 0,
+-
+-    UNIQUE INDEX `Material_product_name_key`(`product`, `name`),
+-    PRIMARY KEY (`id`)
+-) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+-
+--- CreateTable
+-CREATE TABLE `FabricColor` (
+-    `id` INTEGER NOT NULL AUTO_INCREMENT,
+-    `name` VARCHAR(40) NOT NULL,
+-    `hex` VARCHAR(7) NOT NULL,
+-    `inStock` BOOLEAN NOT NULL DEFAULT true,
+-
+-    UNIQUE INDEX `FabricColor_name_key`(`name`),
+-    PRIMARY KEY (`id`)
+-) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+-
+--- CreateTable
+-CREATE TABLE `ShippingRate` (
+-    `id` INTEGER NOT NULL AUTO_INCREMENT,
+-    `zone` VARCHAR(20) NOT NULL,
+-    `label` VARCHAR(60) NOT NULL,
+-    `fee` INTEGER NOT NULL,
+-
+-    UNIQUE INDEX `ShippingRate_zone_key`(`zone`),
+-    PRIMARY KEY (`id`)
+-) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+-
+--- CreateTable
+-CREATE TABLE `City` (
+-    `id` INTEGER NOT NULL AUTO_INCREMENT,
+-    `name` VARCHAR(60) NOT NULL,
+-    `zone` VARCHAR(20) NOT NULL,
+-
+-    UNIQUE INDEX `City_name_key`(`name`),
+-    PRIMARY KEY (`id`)
+-) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+-
+--- CreateTable
+-CREATE TABLE `Order` (
+-    `id` INTEGER NOT NULL AUTO_INCREMENT,
+-    `code` VARCHAR(20) NOT NULL,
+-    `status` ENUM('menunggu_pembayaran', 'kedaluwarsa', 'dibayar', 'cek_desain', 'perlu_revisi', 'produksi', 'qc', 'siap_kirim', 'dikirim', 'selesai', 'dibatalkan') NOT NULL DEFAULT 'menunggu_pembayaran',
+-    `paymentState` ENUM('belum_bayar', 'dp_dibayar', 'lunas') NOT NULL DEFAULT 'belum_bayar',
+-    `paymentScheme` ENUM('LUNAS', 'DP50') NOT NULL,
+-    `customerName` VARCHAR(60) NOT NULL,
+-    `whatsapp` VARCHAR(16) NOT NULL,
+-    `email` VARCHAR(120) NOT NULL,
+-    `organization` VARCHAR(80) NULL,
+-    `shippingMethod` ENUM('KIRIM', 'AMBIL') NOT NULL,
+-    `address` VARCHAR(200) NULL,
+-    `city` VARCHAR(60) NULL,
+-    `postalCode` VARCHAR(5) NULL,
+-    `subtotal` INTEGER NOT NULL,
+-    `discount` INTEGER NOT NULL DEFAULT 0,
+-    `shippingFee` INTEGER NOT NULL DEFAULT 0,
+-    `total` INTEGER NOT NULL,
+-    `amountPaid` INTEGER NOT NULL DEFAULT 0,
+-    `trackingToken` VARCHAR(40) NOT NULL,
+-    `courier` VARCHAR(40) NULL,
+-    `resi` VARCHAR(60) NULL,
+-    `revisionReason` VARCHAR(300) NULL,
+-    `version` INTEGER NOT NULL DEFAULT 0,
+-    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+-    `expiresAt` DATETIME(3) NOT NULL,
+-
+-    UNIQUE INDEX `Order_code_key`(`code`),
+-    UNIQUE INDEX `Order_trackingToken_key`(`trackingToken`),
+-    INDEX `Order_status_idx`(`status`),
+-    INDEX `Order_createdAt_idx`(`createdAt`),
+-    PRIMARY KEY (`id`)
+-) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+-
+--- CreateTable
+-CREATE TABLE `OrderItem` (
+-    `id` INTEGER NOT NULL AUTO_INCREMENT,
+-    `orderId` INTEGER NOT NULL,
+-    `product` ENUM('PDH', 'VEST') NOT NULL,
+-    `categoryId` INTEGER NOT NULL,
+-    `materialId` INTEGER NOT NULL,
+-    `designJson` JSON NOT NULL,
+-    `bodyColor` VARCHAR(40) NOT NULL,
+-    `notes` VARCHAR(300) NULL,
+-    `namePerson` BOOLEAN NOT NULL DEFAULT false,
+-    `unitPrice` INTEGER NOT NULL,
+-
+-    PRIMARY KEY (`id`)
+-) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+-
+--- CreateTable
+-CREATE TABLE `OrderSize` (
+-    `id` INTEGER NOT NULL AUTO_INCREMENT,
+-    `orderItemId` INTEGER NOT NULL,
+-    `size` VARCHAR(5) NOT NULL,
+-    `qty` INTEGER NOT NULL,
+-
+-    UNIQUE INDEX `OrderSize_orderItemId_size_key`(`orderItemId`, `size`),
+-    PRIMARY KEY (`id`)
+-) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+-
+--- CreateTable
+-CREATE TABLE `OrderName` (
+-    `id` INTEGER NOT NULL AUTO_INCREMENT,
+-    `orderItemId` INTEGER NOT NULL,
+-    `name` VARCHAR(20) NOT NULL,
+-    `size` VARCHAR(5) NOT NULL,
+-
+-    PRIMARY KEY (`id`)
+-) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+-
+--- CreateTable
+-CREATE TABLE `OrderAsset` (
+-    `id` INTEGER NOT NULL AUTO_INCREMENT,
+-    `orderItemId` INTEGER NOT NULL,
+-    `fileName` VARCHAR(120) NOT NULL,
+-    `technique` VARCHAR(10) NOT NULL,
+-    `position` VARCHAR(30) NOT NULL,
+-
+-    PRIMARY KEY (`id`)
+-) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+-
+--- CreateTable
+-CREATE TABLE `Payment` (
+-    `id` INTEGER NOT NULL AUTO_INCREMENT,
+-    `orderId` INTEGER NOT NULL,
+-    `gatewayRef` VARCHAR(60) NOT NULL,
+-    `method` VARCHAR(20) NOT NULL,
+-    `amount` INTEGER NOT NULL,
+-    `status` ENUM('pending', 'sukses', 'gagal', 'kedaluwarsa') NOT NULL DEFAULT 'pending',
+-    `paidAt` DATETIME(3) NULL,
+-    `rawPayload` JSON NULL,
+-    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+-
+-    UNIQUE INDEX `Payment_gatewayRef_key`(`gatewayRef`),
+-    INDEX `Payment_paidAt_idx`(`paidAt`),
+-    PRIMARY KEY (`id`)
+-) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+-
+--- CreateTable
+-CREATE TABLE `OrderStatusLog` (
+-    `id` INTEGER NOT NULL AUTO_INCREMENT,
+-    `orderId` INTEGER NOT NULL,
+-    `status` ENUM('menunggu_pembayaran', 'kedaluwarsa', 'dibayar', 'cek_desain', 'perlu_revisi', 'produksi', 'qc', 'siap_kirim', 'dikirim', 'selesai', 'dibatalkan') NOT NULL,
+-    `note` VARCHAR(300) NULL,
+-    `changedBy` VARCHAR(60) NOT NULL,
+-    `changedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+-
+-    INDEX `OrderStatusLog_orderId_idx`(`orderId`),
+-    PRIMARY KEY (`id`)
+-) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+-
+--- CreateTable
+-CREATE TABLE `OrderCounter` (
+-    `period` VARCHAR(4) NOT NULL,
+-    `lastNumber` INTEGER NOT NULL DEFAULT 0,
+-
+-    PRIMARY KEY (`period`)
+-) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+-
+--- CreateTable
+-CREATE TABLE `AdminUser` (
+-    `id` INTEGER NOT NULL AUTO_INCREMENT,
+-    `email` VARCHAR(120) NOT NULL,
+-    `passwordHash` VARCHAR(100) NOT NULL,
+-    `name` VARCHAR(60) NOT NULL,
+-
+-    UNIQUE INDEX `AdminUser_email_key`(`email`),
+-    PRIMARY KEY (`id`)
+-) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+-
+--- AddForeignKey
+-ALTER TABLE `OrderItem` ADD CONSTRAINT `OrderItem_orderId_fkey` FOREIGN KEY (`orderId`) REFERENCES `Order`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+-
+--- AddForeignKey
+-ALTER TABLE `OrderItem` ADD CONSTRAINT `OrderItem_categoryId_fkey` FOREIGN KEY (`categoryId`) REFERENCES `Category`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+-
+--- AddForeignKey
+-ALTER TABLE `OrderItem` ADD CONSTRAINT `OrderItem_materialId_fkey` FOREIGN KEY (`materialId`) REFERENCES `Material`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+-
+--- AddForeignKey
+-ALTER TABLE `OrderSize` ADD CONSTRAINT `OrderSize_orderItemId_fkey` FOREIGN KEY (`orderItemId`) REFERENCES `OrderItem`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+-
+--- AddForeignKey
+-ALTER TABLE `OrderName` ADD CONSTRAINT `OrderName_orderItemId_fkey` FOREIGN KEY (`orderItemId`) REFERENCES `OrderItem`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+-
+--- AddForeignKey
+-ALTER TABLE `OrderAsset` ADD CONSTRAINT `OrderAsset_orderItemId_fkey` FOREIGN KEY (`orderItemId`) REFERENCES `OrderItem`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+-
+--- AddForeignKey
+-ALTER TABLE `Payment` ADD CONSTRAINT `Payment_orderId_fkey` FOREIGN KEY (`orderId`) REFERENCES `Order`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+-
+--- AddForeignKey
+-ALTER TABLE `OrderStatusLog` ADD CONSTRAINT `OrderStatusLog_orderId_fkey` FOREIGN KEY (`orderId`) REFERENCES `Order`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+diff --git a/prisma/migrations/20261118052517_peran_admin/migration.sql b/prisma/migrations/20261118052517_peran_admin/migration.sql
+deleted file mode 100644
+index b358006..0000000
+--- a/prisma/migrations/20261118052517_peran_admin/migration.sql
++++ /dev/null
+@@ -1,25 +0,0 @@
+--- AlterTable
+-ALTER TABLE `adminuser` ADD COLUMN `active` BOOLEAN NOT NULL DEFAULT true,
+-    ADD COLUMN `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+-    ADD COLUMN `role` ENUM('ADMIN', 'SUPERADMIN') NOT NULL DEFAULT 'ADMIN';
+-
+--- CreateTable
+-CREATE TABLE `AuditLog` (
+-    `id` INTEGER NOT NULL AUTO_INCREMENT,
+-    `actorEmail` VARCHAR(120) NOT NULL,
+-    `action` VARCHAR(60) NOT NULL,
+-    `target` VARCHAR(120) NOT NULL,
+-    `detail` VARCHAR(300) NULL,
+-    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+-
+-    INDEX `AuditLog_createdAt_idx`(`createdAt`),
+-    PRIMARY KEY (`id`)
+-) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+-
+--- CreateTable
+-CREATE TABLE `Setting` (
+-    `key` VARCHAR(60) NOT NULL,
+-    `value` VARCHAR(120) NOT NULL,
+-
+-    PRIMARY KEY (`key`)
+-) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+diff --git a/prisma/migrations/20261121100000_kategori_model_pdh/migration.sql b/prisma/migrations/20261121100000_kategori_model_pdh/migration.sql
+deleted file mode 100644
+index eddc9dd..0000000
+--- a/prisma/migrations/20261121100000_kategori_model_pdh/migration.sql
++++ /dev/null
+@@ -1,26 +0,0 @@
+--- Kategori PDH diganti menjadi model kemeja dari mockup (Model 01-07), masing-masing dengan harga dasar.
+--- Kategori lama diubah namanya (ID tetap) supaya pesanan lama tetap terhubung.
+-
+--- AlterTable
+-ALTER TABLE `Category` ADD COLUMN `pdhModel` VARCHAR(2) NULL;
+-
+--- Data: kategori PDH lama -> Model 01-04
+-UPDATE `Category` SET `name` = 'Model 01', `basePrice` = 175000, `pdhModel` = '01' WHERE `product` = 'PDH' AND `name` = 'Organisasi';
+-UPDATE `Category` SET `name` = 'Model 02', `basePrice` = 185000, `pdhModel` = '02' WHERE `product` = 'PDH' AND `name` = 'Instansi';
+-UPDATE `Category` SET `name` = 'Model 03', `basePrice` = 195000, `pdhModel` = '03' WHERE `product` = 'PDH' AND `name` = 'Komunitas';
+-UPDATE `Category` SET `name` = 'Model 04', `basePrice` = 195000, `pdhModel` = '04' WHERE `product` = 'PDH' AND `name` = 'Perusahaan';
+-
+--- Data: Model 05-07 ditambahkan hanya bila database sudah berisi kategori PDH
+--- (database baru diisi lengkap oleh `npm run seed`).
+-INSERT INTO `Category` (`product`, `name`, `basePrice`, `pdhModel`)
+-  SELECT 'PDH', 'Model 05', 185000, '05' FROM DUAL
+-  WHERE EXISTS (SELECT 1 FROM `Category` WHERE `pdhModel` = '01')
+-    AND NOT EXISTS (SELECT 1 FROM `Category` WHERE `product` = 'PDH' AND `name` = 'Model 05');
+-INSERT INTO `Category` (`product`, `name`, `basePrice`, `pdhModel`)
+-  SELECT 'PDH', 'Model 06', 195000, '06' FROM DUAL
+-  WHERE EXISTS (SELECT 1 FROM `Category` WHERE `pdhModel` = '01')
+-    AND NOT EXISTS (SELECT 1 FROM `Category` WHERE `product` = 'PDH' AND `name` = 'Model 06');
+-INSERT INTO `Category` (`product`, `name`, `basePrice`, `pdhModel`)
+-  SELECT 'PDH', 'Model 07', 225000, '07' FROM DUAL
+-  WHERE EXISTS (SELECT 1 FROM `Category` WHERE `pdhModel` = '01')
+-    AND NOT EXISTS (SELECT 1 FROM `Category` WHERE `product` = 'PDH' AND `name` = 'Model 07');
+diff --git a/prisma/migrations/20261121120000_kategori_model_vest/migration.sql b/prisma/migrations/20261121120000_kategori_model_vest/migration.sql
+deleted file mode 100644
+index fc0ceb1..0000000
+--- a/prisma/migrations/20261121120000_kategori_model_vest/migration.sql
++++ /dev/null
+@@ -1,18 +0,0 @@
+--- Kolom model berlaku untuk PDH dan VEST, jadi namanya dibuat umum.
+-ALTER TABLE `Category` RENAME COLUMN `pdhModel` TO `designModel`;
+-
+--- Data: kategori VEST lama -> Model 01-04 (ID tetap, pesanan lama tetap terhubung)
+-UPDATE `Category` SET `name` = 'Model 01', `basePrice` = 115000, `designModel` = '01' WHERE `product` = 'VEST' AND `name` = 'Proyek';
+-UPDATE `Category` SET `name` = 'Model 02', `basePrice` = 115000, `designModel` = '02' WHERE `product` = 'VEST' AND `name` = 'Event';
+-UPDATE `Category` SET `name` = 'Model 03', `basePrice` = 125000, `designModel` = '03' WHERE `product` = 'VEST' AND `name` = 'Relawan';
+-UPDATE `Category` SET `name` = 'Model 04', `basePrice` = 110000, `designModel` = '04' WHERE `product` = 'VEST' AND `name` = 'Brand';
+-
+--- Data: VEST Model 05-06 hanya bila database sudah berisi kategori VEST (database baru diisi `npm run seed`)
+-INSERT INTO `Category` (`product`, `name`, `basePrice`, `designModel`)
+-  SELECT 'VEST', 'Model 05', 130000, '05' FROM DUAL
+-  WHERE EXISTS (SELECT 1 FROM `Category` WHERE `product` = 'VEST' AND `designModel` = '01')
+-    AND NOT EXISTS (SELECT 1 FROM `Category` WHERE `product` = 'VEST' AND `name` = 'Model 05');
+-INSERT INTO `Category` (`product`, `name`, `basePrice`, `designModel`)
+-  SELECT 'VEST', 'Model 06', 120000, '06' FROM DUAL
+-  WHERE EXISTS (SELECT 1 FROM `Category` WHERE `product` = 'VEST' AND `designModel` = '01')
+-    AND NOT EXISTS (SELECT 1 FROM `Category` WHERE `product` = 'VEST' AND `name` = 'Model 06');
+diff --git a/prisma/migrations/migration_lock.toml b/prisma/migrations/migration_lock.toml
+deleted file mode 100644
+index 592fc0b..0000000
+--- a/prisma/migrations/migration_lock.toml
++++ /dev/null
+@@ -1,3 +0,0 @@
+-# Please do not edit this file manually
+-# It should be added in your version-control system (e.g., Git)
+-provider = "mysql"
+diff --git a/prisma/schema.prisma b/prisma/schema.prisma
+index 7f7d9a7..a1470de 100644
+--- a/prisma/schema.prisma
++++ b/prisma/schema.prisma
+@@ -1,5 +1,5 @@
+ // ============================================================
+-// Skema database MULAWARMANESIA (MySQL, InnoDB = mendukung ACID)
++// Skema database MULAWARMANESIA (PostgreSQL, mendukung ACID)
+ // File ini mendefinisikan semua tabel. Prisma membuat tipe TypeScript
+ // otomatis dari sini, jadi kode lain tidak perlu menulis tipe data lagi.
+ // ============================================================
+@@ -10,7 +10,7 @@ generator client {
+ }
+ 
+ datasource db {
+-  provider = "mysql"
++  provider = "postgresql"
+ }
+ 
+ // ---------- Enum: daftar pilihan yang diizinkan ----------
+diff --git a/server/db.ts b/server/db.ts
+index 532675c..59aca20 100644
+--- a/server/db.ts
++++ b/server/db.ts
+@@ -1,22 +1,19 @@
+ /**
+  * File ini untuk apa:
+- * Membuat SATU koneksi Prisma ke MySQL yang dipakai seluruh server.
++ * Membuat SATU koneksi Prisma ke PostgreSQL (Supabase) yang dipakai seluruh server.
+  * Saat `next dev`, file bisa dimuat ulang berkali-kali; koneksi disimpan di
+  * `globalThis` supaya tidak membuat koneksi baru setiap muat ulang.
+  */
+-import { PrismaMariaDb } from "@prisma/adapter-mariadb";
++import { PrismaPg } from "@prisma/adapter-pg";
+ import { PrismaClient } from "@/generated/prisma/client";
+ 
+ /** Membuat koneksi baru dari DATABASE_URL di file .env. */
+ function createPrismaClient(): PrismaClient {
+-  const url = new URL(process.env.DATABASE_URL ?? "");
+-  const adapter = new PrismaMariaDb({
+-    host: url.hostname,
+-    port: Number(url.port || 3306),
+-    user: decodeURIComponent(url.username),
+-    password: decodeURIComponent(url.password),
+-    database: url.pathname.replace("/", ""),
+-    connectionLimit: 5,
++  const adapter = new PrismaPg({
++    connectionString: process.env.DATABASE_URL,
++    max: 5,
++    // Supabase mewajibkan SSL; lokal (localhost) tidak perlu.
++    ssl: /localhost|127\.0\.0\.1/.test(process.env.DATABASE_URL ?? "") ? false : { rejectUnauthorized: false },
+   });
+   return new PrismaClient({ adapter });
+ }
+diff --git a/server/services/order-list-service.ts b/server/services/order-list-service.ts
+index dfb86a5..5ad1572 100644
+--- a/server/services/order-list-service.ts
++++ b/server/services/order-list-service.ts
+@@ -87,7 +87,7 @@ export async function listOrders(options: ListOptions = {}): Promise<OrderListRe
+   const where = {
+     ...(status ? { status: status as StatusName } : {}),
+     ...(statuses ? { status: { in: statuses as StatusName[] } } : {}),
+-    ...(search ? { OR: [{ code: { contains: search } }, { customerName: { contains: search } }] } : {}),
++    ...(search ? { OR: [{ code: { contains: search, mode: "insensitive" } }, { customerName: { contains: search, mode: "insensitive" } }] } : {}),
+   };
+ 
+   const [matching, grouped] = await Promise.all([
+diff --git a/server/services/upload-service.ts b/server/services/upload-service.ts
+index e46c85d..6da7a12 100644
+--- a/server/services/upload-service.ts
++++ b/server/services/upload-service.ts
+@@ -1,17 +1,21 @@
+ /**
+  * File ini untuk apa:
+- * Menyimpan file logo yang diunggah pelanggan ke folder `storage/uploads`.
++ * Menyimpan file logo yang diunggah pelanggan ke Supabase Storage (bucket privat).
+  * Keamanan: tipe file diperiksa dari ISI file (magic bytes), bukan hanya ekstensi,
+  * ukuran dibatasi 5 MB, dan SVG yang berisi skrip ditolak.
+  */
+ import { randomBytes } from "node:crypto";
+-import { mkdir, readFile, writeFile } from "node:fs/promises";
+-import path from "node:path";
+ import { MAX_LOGO_BYTES } from "@/lib/domain/constants";
+ import { AppError } from "@/server/errors";
+ 
+-/** Folder penyimpanan; dibuat otomatis bila belum ada. */
+-const UPLOAD_DIR = path.join(process.cwd(), "storage", "uploads");
++/** Alamat dan kunci Supabase Storage (diisi di .env / Environment Variables Vercel). */
++function storageConfig() {
++  const url = process.env.SUPABASE_URL;
++  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
++  const bucket = process.env.SUPABASE_BUCKET ?? "uploads";
++  if (!url || !key) throw new AppError("Penyimpanan file belum dikonfigurasi", 500);
++  return { base: `${url.replace(/\/$/, "")}/storage/v1/object/${bucket}`, key };
++}
+ 
+ /** Tipe file yang diizinkan beserta ekstensi dan content-type-nya. */
+ const TYPES = {
+@@ -48,9 +52,14 @@ export async function saveUpload(file: File): Promise<{ fileName: string }> {
+   if (!type) throw new AppError("[!] Format file belum didukung. Gunakan PNG, SVG, atau JPG", 400);
+   if (type === "svg") assertSafeSvg(bytes);
+ 
+-  await mkdir(UPLOAD_DIR, { recursive: true });
++  const { base, key } = storageConfig();
+   const fileName = `${randomBytes(16).toString("hex")}.${TYPES[type].ext}`;
+-  await writeFile(path.join(UPLOAD_DIR, fileName), bytes);
++  const res = await fetch(`${base}/${fileName}`, {
++    method: "POST",
++    headers: { Authorization: `Bearer ${key}`, apikey: key, "Content-Type": TYPES[type].mime },
++    body: new Uint8Array(bytes),
++  });
++  if (!res.ok) throw new AppError("[!] Gagal menyimpan file. Coba lagi", 500);
+   return { fileName };
+ }
+ 
+@@ -58,11 +67,10 @@ export async function saveUpload(file: File): Promise<{ fileName: string }> {
+ export async function readUpload(fileName: string): Promise<{ bytes: Buffer; mime: string }> {
+   if (!/^[a-f0-9]{32}\.(png|jpg|svg)$/.test(fileName)) throw new AppError("File tidak ditemukan", 404);
+   const ext = fileName.split(".")[1] as keyof typeof TYPES;
+-  try {
+-    return { bytes: await readFile(path.join(UPLOAD_DIR, fileName)), mime: TYPES[ext].mime };
+-  } catch {
+-    throw new AppError("File tidak ditemukan", 404);
+-  }
++  const { base, key } = storageConfig();
++  const res = await fetch(`${base}/${fileName}`, { headers: { Authorization: `Bearer ${key}`, apikey: key } });
++  if (!res.ok) throw new AppError("File tidak ditemukan", 404);
++  return { bytes: Buffer.from(await res.arrayBuffer()), mime: TYPES[ext].mime };
+ }
+ 
+ /** Info file logo untuk halaman admin: ukuran file, dimensi (bila bitmap), dan apakah vektor. */

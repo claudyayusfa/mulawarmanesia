@@ -1,5 +1,5 @@
 // ============================================================
-// Skema database MULAWARMANESIA (MySQL, InnoDB = mendukung ACID)
+// Skema database MULAWARMANESIA (PostgreSQL, mendukung ACID)
 // File ini mendefinisikan semua tabel. Prisma membuat tipe TypeScript
 // otomatis dari sini, jadi kode lain tidak perlu menulis tipe data lagi.
 // ============================================================
@@ -10,7 +10,7 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "postgresql"
 }
 
 // ---------- Enum: daftar pilihan yang diizinkan ----------
