@@ -87,7 +87,7 @@ export async function listOrders(options: ListOptions = {}): Promise<OrderListRe
   const where = {
     ...(status ? { status: status as StatusName } : {}),
     ...(statuses ? { status: { in: statuses as StatusName[] } } : {}),
-    ...(search ? { OR: [{ code: { contains: search, mode: "insensitive" } }, { customerName: { contains: search, mode: "insensitive" } }] } : {}),
+    ...(search ? { OR: [{ code: { contains: search, mode: "insensitive" as const } }, { customerName: { contains: search, mode: "insensitive" as const } }] } : {}),
   };
 
   const [matching, grouped] = await Promise.all([
